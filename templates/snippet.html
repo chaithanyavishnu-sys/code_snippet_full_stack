@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}{{ snippet.title }}{% endblock %}
+
+{% block content %}
+  <div class="breadcrumbs">
+    <a href="{{ url_for('index') }}">All snippets</a>
+    <span aria-hidden="true">/</span>
+    <span>{{ snippet.title }}</span>
+  </div>
+
+  <article class="detail">
+    <header class="detail-header">
+      <div class="badge-row">
+        <span class="badge badge-language">{{ snippet.lang }}</span>
+        <span class="badge">Time {{ snippet.time_c }}</span>
+        <span class="badge">Space {{ snippet.space_c }}</span>
+      </div>
+      <h1>{{ snippet.title }}</h1>
+    </header>
+
+    <section class="code-panel" aria-label="Code sample">
+      <div class="code-toolbar">
+        <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>{{ snippet.lang }}</span>
+      </div>
+      <pre><code>{{ snippet.code }}</code></pre>
+    </section>
+
+    <section class="question-panel">
+      <p class="eyebrow">Pause and predict</p>
+      <h2>What breaks?</h2>
+      <p class="question-copy">{{ snippet.prompt_q }}</p>
+
+      <form class="guess-form" method="post" action="{{ url_for('record_attempt', sid=snippet.id) }}">
+        <label for="guess">Your guess / What breaks?</label>
+        <textarea id="guess" name="guess" rows="4" maxlength="2000" required
+                  placeholder="Write down what you think will happen...">{{ guess_state.guess if guess_state else '' }}</textarea>
+        <button class="button" type="submit">Submit &amp; Check</button>
+      </form>
+
+      <details class="answer-reveal"{% if guess_state %} open{% endif %}>
+        <summary>{% if guess_state %}Answer revealed{% else %}Reveal answer{% endif %} <span aria-hidden="true">+</span></summary>
+        <div class="answer-content">
+          {% if guess_state %}
+            <div class="verdict-row">
+              <span class="verdict-badge {% if guess_state.verdict_label == 'Correct!' %}verdict-correct{% elif guess_state.verdict_label == 'Close — almost there!' %}verdict-close{% else %}verdict-not-quite{% endif %}">
+                {{ guess_state.verdict_label }}
+              </span>
+              <span class="similarity-score">{{ guess_state.score_pct }}% match</span>
+            </div>
+            <p class="submitted-guess"><strong>Your guess:</strong> {{ guess_state.guess }}</p>
+          {% endif %}
+          <h3>Expected answer</h3>
+          <p>{{ snippet.ans }}</p>
+          <h3>Why it happens</h3>
+          <p>{{ snippet.why }}</p>
+        </div>
+      </details>
+    </section>
+
+    <section class="attempt-panel" aria-labelledby="attempt-heading">
+      <div>
+        <p class="eyebrow">Your progress</p>
+        <h2 id="attempt-heading">Attempt accuracy</h2>
+        <p class="attempt-stat">
+          {% if accuracy.total == 0 %}
+            No attempts yet
+          {% else %}
+            {{ accuracy.percent }}% got this right ({{ accuracy.correct }}/{{ accuracy.total }})
+          {% endif %}
+        </p>
+      </div>
+    </section>
+  </article>
+{% endblock %}

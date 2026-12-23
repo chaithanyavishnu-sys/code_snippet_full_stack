@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Add a snippet{% endblock %}
+
+{% block content %}
+  <div class="breadcrumbs">
+    <a href="{{ url_for('index') }}">All snippets</a>
+    <span aria-hidden="true">/</span>
+    <span>Add a snippet</span>
+  </div>
+
+  <section class="form-page">
+    <p class="eyebrow">Grow the sandbox</p>
+    <h1>Add a snippet</h1>
+    <p class="form-intro">Share a little piece of code with a surprising edge case or complexity story.</p>
+
+    <form class="snippet-form" method="post" action="{{ url_for('add_snippet') }}">
+      <div class="form-grid">
+        <label>
+          <span>Title <span class="required-mark">*</span></span>
+          <input type="text" name="title" maxlength="120" required value="{{ form_data.get('title', '') }}" placeholder="e.g. The Off-by-One Loop">
+        </label>
+        <label>
+          <span>Language <span class="required-mark">*</span></span>
+          <input type="text" name="lang" maxlength="30" required value="{{ form_data.get('lang', '') }}" placeholder="e.g. Python">
+        </label>
+        <label>
+          <span>Time complexity <span class="required-mark">*</span></span>
+          <input type="text" name="time_c" maxlength="40" required value="{{ form_data.get('time_c', '') }}" placeholder="e.g. O(n log n)">
+        </label>
+        <label>
+          <span>Space complexity <span class="required-mark">*</span></span>
+          <input type="text" name="space_c" maxlength="40" required value="{{ form_data.get('space_c', '') }}" placeholder="e.g. O(1)">
+        </label>
+      </div>
+
+      <label>
+        <span>Code <span class="required-mark">*</span></span>
+        <textarea name="code" rows="8" required placeholder="Paste the code you want people to inspect...">{{ form_data.get('code', '') }}</textarea>
+      </label>
+      <label>
+        <span>What breaks? <span class="required-mark">*</span></span>
+        <input type="text" name="prompt_q" maxlength="250" required value="{{ form_data.get('prompt_q', '') }}" placeholder="Ask a question about the edge case">
+      </label>
+      <label>
+        <span>Answer <span class="required-mark">*</span></span>
+        <textarea name="ans" rows="3" required placeholder="What is the surprising result?">{{ form_data.get('ans', '') }}</textarea>
+      </label>
+      <label>
+        <span>Why it happens <span class="required-mark">*</span></span>
+        <textarea name="why" rows="4" required placeholder="Explain the behavior and, if useful, how to avoid it.">{{ form_data.get('why', '') }}</textarea>
+      </label>
+
+      <div class="form-actions">
+        <a class="button button-quiet" href="{{ url_for('index') }}">Cancel</a>
+        <button class="button" type="submit">Save snippet <span aria-hidden="true">→</span></button>
+      </div>
+    </form>
+  </section>
+{% endblock %}

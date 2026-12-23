@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Explore snippets{% endblock %}
+
+{% block content %}
+  <section class="hero">
+    <p class="eyebrow">Code complexity &amp; edge-case sandbox</p>
+    <h1>What breaks?</h1>
+    <p class="hero-copy">Tiny pieces of code. Sneaky edge cases. Take a guess, then reveal what’s really going on.</p>
+    <a class="text-link" href="#snippets">Explore the sandbox <span aria-hidden="true">↓</span></a>
+  </section>
+
+  <section class="snippet-section" id="snippets" aria-labelledby="snippet-heading">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">Pick a puzzle</p>
+        <h2 id="snippet-heading">The snippet shelf</h2>
+      </div>
+      <span class="count-label">{{ snippets|length }} {{ "snippet" if snippets|length == 1 else "snippets" }}</span>
+    </div>
+
+    {% if snippets %}
+      <div class="snippet-grid">
+        {% for snippet in snippets %}
+          {% set accuracy = accuracy_for(snippet) %}
+          <article class="snippet-card">
+            <div class="card-topline">
+              <span class="badge badge-language">{{ snippet.lang }}</span>
+              <span class="attempt-stat">
+                {% if accuracy.total == 0 %}
+                  No attempts yet
+                {% else %}
+                  {{ accuracy.percent }}% got this right ({{ accuracy.correct }}/{{ accuracy.total }})
+                {% endif %}
+              </span>
+            </div>
+            <h3><a href="{{ url_for('snippet_detail', sid=snippet.id) }}">{{ snippet.title }}</a></h3>
+            <div class="complexity-tags" aria-label="Complexity">
+              <span class="badge">Time {{ snippet.time_c }}</span>
+              <span class="badge">Space {{ snippet.space_c }}</span>
+            </div>
+            <a class="card-link" href="{{ url_for('snippet_detail', sid=snippet.id) }}">Take a closer look <span aria-hidden="true">→</span></a>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3>No snippets just yet</h3>
+        <p>Start the collection with a tricky piece of code.</p>
+        <a class="button" href="{{ url_for('add_snippet') }}">Add the first snippet</a>
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}
