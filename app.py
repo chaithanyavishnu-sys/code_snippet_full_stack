@@ -234,11 +234,15 @@ def add_snippet():
 
     return render_template("add.html", form_data={})
 
+@app.route("/health")
+def health():
+    return "ok", 200
 
 with app.app_context():
     db.create_all()
     seed_data()
-
+if __name__ == "__main__":
+    app.run(debug=True)
 
 if __name__ == "__main__":
     app.run(debug=True)
